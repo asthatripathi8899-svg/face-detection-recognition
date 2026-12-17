@@ -1,0 +1,37 @@
+# Face Detection & Recognition (Syntecxhub Project 1)
+
+Detects faces with OpenCV, identifies known people using 128-d face embeddings
+(`face_recognition` / dlib), draws labelled bounding boxes, and handles multiple
+faces per frame.
+
+## Setup
+```
+pip install -r requirements.txt
+```
+`face_recognition` needs `dlib`. On Windows, install CMake + Visual Studio Build
+Tools first, or use a prebuilt dlib wheel.
+
+## Workflow
+1. **Register people** (webcam, SPACE to capture, ~15 shots, vary angle/light):
+   `python register_face.py --name Aaradhya --count 15`
+2. **Build embeddings:** `python encode_faces.py`
+3. **Recognize:**
+   - Webcam: `python recognize.py`
+   - Image:  `python recognize.py --image group.jpg --save result.jpg`
+   - Video:  `python recognize.py --video clip.mp4 --save result.mp4`
+
+## How it works
+| Stage | Method |
+|-------|--------|
+| Capture guide | OpenCV Haar cascade (`haarcascade_frontalface_default.xml`) |
+| Detection (recognition step) | dlib HOG detector via `face_recognition.face_locations` |
+| Embedding | dlib ResNet, 128-d vector per face |
+| Matching | Euclidean distance (`face_distance`); best match accepted if distance <= tolerance (default 0.5), else "Unknown" |
+| Display | Green box + name + confidence for known, red box for Unknown, face count overlay |
+
+## Notes
+- Frames are downscaled (`--scale`, default 0.5) before detection for speed, and
+  box coordinates are scaled back up for drawing.
+- Lower `--tolerance` = fewer false matches; raise it if known people show as Unknown.
+- Multiple faces work automatically because every detected box is processed in a loop.
+- Possible extensions: DNN (SSD) detector, attendance logging to CSV, Streamlit UI.
